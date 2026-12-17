@@ -578,3 +578,36 @@ body[data-print-format="a4-portrait-2"] .barcode-label {
 .fiche-section{
   margin-top: 8px;
 }
+
+
+/* ===================================================================
+   TYPE DU CONTENANT AU-DESSUS DU CODE-BARRES
+   =================================================================== */
+.barcode-type{
+  font-size:17px; font-weight:700; color:var(--ink);
+  text-align:center; word-break:break-word;
+}
+/* Case décochée : on masque la ligne à l'écran ET à l'impression */
+body.masquer-type-etiquette .barcode-type{ display:none !important; }
+
+/* Case à cocher dans la modale (dans #barcode-modal-actions,
+   donc automatiquement absente du papier) */
+.option-type-etiquette{
+  flex-basis:100%;
+  display:flex; align-items:center; gap:8px;
+  font-size:13px; font-weight:600; color:var(--ink-soft);
+  cursor:pointer; user-select:none;
+}
+.option-type-etiquette input[type=checkbox]{
+  width:16px; height:16px; accent-color:var(--steel); cursor:pointer;
+}
+
+@media print{
+  .barcode-type{ display:block; font-weight:700; }
+  body[data-print-format="a4-portrait-2"] .barcode-type{
+    font-size:9mm; margin-bottom:4mm;
+  }
+  body[data-print-format="a4-paysage-1"] .barcode-type{
+    font-size:11mm; margin-bottom:5mm;
+  }
+}
