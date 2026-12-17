@@ -11,7 +11,7 @@
 <!-- Firebase (compat SDK, simple à intégrer) -->
 <script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-auth-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-firestore-compat.js"></script> 
 
 <!-- JsBarcode : génération de codes-barres CODE128 en SVG -->
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jsbarcode/3.11.5/JsBarcode.all.min.js"></script>
@@ -592,6 +592,10 @@
     <h3>Code-barres à imprimer</h3>
     <div id="barcode-print-zone" class="barcode-print-zone"></div>
     <div id="barcode-modal-actions" style="margin-top:16px; display:flex; gap:10px; justify-content:flex-end; align-items:flex-end; flex-wrap:wrap;">
+      <label class="option-type-etiquette" for="barcode-afficher-type">
+        <input type="checkbox" id="barcode-afficher-type" checked>
+        Afficher le type du contenant au-dessus du code-barres
+      </label>
       <div style="min-width:280px; flex:1;">
         <label class="small" for="barcode-format">Format d'impression</label>
         <select id="barcode-format">
