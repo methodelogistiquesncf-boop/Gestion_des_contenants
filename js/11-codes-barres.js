@@ -94,6 +94,56 @@ function initialiserSelectsFormatImpression() {
   appliquerFormatImpression(formatEnregistre);
 }
 
+/* ===================================================================
+   TYPE DU CONTENANT AU-DESSUS DU CODE-BARRES
+   Case à cocher dans la modale (cochée par défaut, choix mémorisé).
+   Le libellé est construit automatiquement depuis CONTENANTS / TYPES,
+   ex. « Type B · 120×80×100 cm ». Pour un lot réservé mais pas encore
+   enregistré (impression en masse), le contenant n'existe pas encore
+   en base : aucun type n'est affiché, c'est normal.
+   =================================================================== */
+function afficherTypeEtiquetteStocke() {
+  try {
+    // Coché par défaut : seule la valeur '0' désactive l'affichage
+    return localStorage.getItem('afficherTypeEtiquette') !== '0';
+  } catch (e) {
+    return true;
+  }
+}
+
+function typeContenantPourEtiquette(identifiant) {
+  const c = (typeof CONTENANTS !== 'undefined') ? CONTENANTS[identifiant] : null;
+  if (!c || !c.typeLettre) return '';
+  let libelle = 'Type ' + c.typeLettre;
+  const t = (typeof TYPES !== 'undefined') ? TYPES[c.typeLettre] : null;
+  if (t && t.longueur && t.largeur && t.hauteur) {
+    libelle += ' · ' + t.longueur + '×' + t.largeur + '×' + t.hauteur + ' cm';
+  }
+  return libelle;
+}
+
+// Applique l'état de la case à cocher à l'aperçu ET à l'impression
+// (une simple classe sur le body, le CSS fait le reste), puis mémorise.
+function majAffichageTypeEtiquette() {
+  const cb = document.getElementById('barcode-afficher-type');
+  const actif = cb ? cb.checked : afficherTypeEtiquetteStocke();
+  document.body.classList.toggle('masquer-type-etiquette', !actif);
+  try {
+    localStorage.setItem('afficherTypeEtiquette', actif ? '1' : '0');
+  } catch (e) {
+    // localStorage indisponible : pas bloquant
+  }
+}
+
+function initialiserAffichageTypeEtiquette() {
+  const cb = document.getElementById('barcode-afficher-type');
+  if (cb) {
+    cb.checked = afficherTypeEtiquetteStocke();
+    cb.addEventListener('change', majAffichageTypeEtiquette);
+  }
+  document.body.classList.toggle('masquer-type-etiquette', !afficherTypeEtiquetteStocke());
+}
+
 // Conservation pour compatibilité (bouton "Code-barres" par ligne, génération
 // unitaire) : imprime simplement un lot d'un seul identifiant.
 function imprimerCodeBarre(identifiant){
@@ -121,9 +171,12 @@ function imprimerLotCodeBarres(identifiants, imprimerDirectement=false, titre=''
 
   const zone = document.getElementById('barcode-print-zone');
   const titreHtml = titre ? `<div class="barcode-title">${echapperHtmlBarcode(titre)}</div>` : '';
-  zone.innerHTML = identifiants.map(id=>
-    `<div class="barcode-label"><div class="barcode-cell">${titreHtml}<svg class="barcode-svg-lot" data-id="${id}"></svg></div></div>`
-  ).join('');
+  zone.innerHTML = identifiants.map(id=>{
+    // Ligne de type automatique (masquée par CSS si la case est décochée)
+    const typeTxt = typeContenantPourEtiquette(id);
+    const typeHtml = typeTxt ? `<div class="barcode-type">${echapperHtmlBarcode(typeTxt)}</div>` : '';
+    return `<div class="barcode-label"><div class="barcode-cell">${titreHtml}${typeHtml}<svg class="barcode-svg-lot" data-id="${id}"></svg></div></div>`;
+  }).join('');
   identifiants.forEach(id=>{
     const svgEl = zone.querySelector('svg[data-id="' + id + '"]');
     JsBarcode(svgEl, id, {
@@ -169,3 +222,5 @@ document.getElementById('modal-barcode').addEventListener('click', e=>{
 
 // Initialiser les selects de format d'impression au chargement
 initialiserSelectsFormatImpression();
+// Initialiser la case « Afficher le type » au chargement
+initialiserAffichageTypeEtiquette();
